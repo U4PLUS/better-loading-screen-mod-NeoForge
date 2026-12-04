@@ -1,15 +1,14 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "me.mouren.better_loading_screen.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": [
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "betterloadingscreen.refmap.json",
+  "client": [
     "LevelLoadingScreenMixin",
-    "ScreenMixin"
+    "SavingLevelScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  },
-  "overwrites": {
-    "requireAnnotations": true
   }
 }

@@ -6,6 +6,8 @@ import me.mouren.better_loading_screen.models.ScreenSize;
 import me.mouren.better_loading_screen.models.animation.AnimationInfo;
 import me.mouren.better_loading_screen.models.animation.AnimationType;
 import me.mouren.better_loading_screen.models.animation.Animations;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -21,27 +23,17 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelLoadingScreen.class)
-public class LevelLoadingScreenMixin extends Screen {
+public class LevelLoadingScreenMixin {
 
-    // 1.21.6不支持
-    /*@Shadow
-    private LevelLoadTracker loadTracker;
-    @Shadow
-    private float smoothedProgress;*/
     @Final
     @Shadow
     private StoringChunkProgressListener progressListener;
 
     /**
-     * 1.21.1 没有原版平滑进度，这里自行做时间无关的插值。
+     * 1.20.1 没有原版平滑进度，这里自行做时间无关的插值。
      */
     private float bls$smoothedProgress = 0.0F;
     private long bls$lastFrameTime = 0L;
-
-    protected LevelLoadingScreenMixin(Component title) {
-        super(title);
-    }
-
 
     @Redirect(
             method = "render",
@@ -65,13 +57,13 @@ public class LevelLoadingScreenMixin extends Screen {
             method = "render",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;drawCenteredString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"
+                    target = "Lnet/minecraft/client/gui/GuiGraphics;drawCenteredString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"
             )
     )
     private void cancelDrawString(
             GuiGraphics guiGraphics,
-            net.minecraft.client.gui.Font font,
-            Component component,
+            Font font,
+            String text,
             int x,
             int y,
             int color
@@ -81,10 +73,10 @@ public class LevelLoadingScreenMixin extends Screen {
 
     @Inject(method = "render", at = @At("TAIL"))
     private void onRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        // 拦截原版渲染
-        //ci.cancel(); 1.21.5cancel后不渲染全景图
+        Screen screen = (Screen) (Object) this;
+        Font font = Minecraft.getInstance().font;
 
-        // 平滑进度（1.21.1 没有 smoothedProgress 字段）
+        // 平滑进度
         float targetProgress = Mth.clamp(this.progressListener.getProgress() / 100.0F, 0.0F, 1.0F);
         long now = System.currentTimeMillis();
         if (this.bls$lastFrameTime == 0L) {
@@ -95,14 +87,14 @@ public class LevelLoadingScreenMixin extends Screen {
         }
         this.bls$lastFrameTime = now;
 
-        ScreenSize screenSize = new ScreenSize(this.width, this.height);
+        ScreenSize screenSize = new ScreenSize(screen.width, screen.height);
         float progress = this.bls$smoothedProgress;
         boolean hasProgress = progress > 0.0F;
 
         // 基础布局
         final int barHeight = 4;
         final float textScale = 3.0F;
-        int bottom = this.height;
+        int bottom = screen.height;
         int top = bottom - barHeight;
 
         AnimationInfo animation = this.getAnimation();
@@ -111,16 +103,16 @@ public class LevelLoadingScreenMixin extends Screen {
         int textY = top - scaledTextHeight - 5;
 
         int scaledAnimationWidth = (int) (animation.width() * textScale);
-        int animationX = this.width - scaledAnimationWidth - 6;
+        int animationX = screen.width - scaledAnimationWidth - 6;
 
         // 渐变背景（1.4.2 起位于屏幕下方 2/3）
-        LoadingScreenRender.renderBackground(guiGraphics, screenSize, this.height * 2 / 3);
+        LoadingScreenRender.renderBackground(guiGraphics, screenSize, screen.height * 2 / 3);
 
         // LOADING 文本
         Component loadingText = BetterLoadingScreen.config.i18n_loading_text
                 ? Component.translatable("string.betterloadingscreen.loading")
                 : LoadingScreenRender.DEFAULT_LOADING_TEXT;
-        LoadingScreenRender.renderText(guiGraphics, screenSize, this.font, loadingText, textScale, 6, textY);
+        LoadingScreenRender.renderText(guiGraphics, screenSize, font, loadingText, textScale, 6, textY);
 
         // 右下角动画
         LoadingScreenRender.renderAnimation(guiGraphics, screenSize, animation, animationX, textY, textScale);
@@ -128,7 +120,7 @@ public class LevelLoadingScreenMixin extends Screen {
         // 进度条 & 百分比
         if (hasProgress) {
             LoadingScreenRender.renderProgressBar(guiGraphics, screenSize, progress, top);
-            LoadingScreenRender.renderPercentText(guiGraphics, screenSize, progress, this.font, animationX, textY);
+            LoadingScreenRender.renderPercentText(guiGraphics, screenSize, progress, font, animationX, textY);
         }
 
         // Minecraft logo

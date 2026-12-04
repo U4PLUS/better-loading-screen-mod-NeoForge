@@ -13,7 +13,7 @@ import java.util.Locale;
 
 /**
  * Shared drawing helpers for the loading screen, matching the upstream 1.4.x
- * renderer (1.21.1 API flavour).
+ * renderer (1.20.1 API flavour).
  */
 public final class LoadingScreenRender {
     public static final int PROGRESS_BAR_COLOR = 0xFF00FF00;
@@ -84,7 +84,7 @@ public final class LoadingScreenRender {
         graphics.pose().pushPose();
         graphics.pose().translate((float) x, (float) y, 0.0F);
         graphics.pose().scale(scale, scale, 1.0F);
-        graphics.drawString(font, text, 0, 0, 0xFFFFFFFF, true);
+        graphics.drawString(font, text.getString(), 0, 0, 0xFFFFFFFF, true);
         graphics.pose().popPose();
     }
 
@@ -111,12 +111,10 @@ public final class LoadingScreenRender {
         int logoX = (size.width - logoWidth) / 2;
         int logoY = 25;
 
-        // 1.21.1 的 title/minecraft.png 是 1024x256 的高分辨率素材，
-        // 但按 256x64 的逻辑尺寸采样（与 LogoRenderer 一致）。
         graphics.blit(
-                ResourceLocation.withDefaultNamespace("textures/gui/title/minecraft.png"),
+                new ResourceLocation("minecraft", "textures/gui/title/minecraft.png"),
                 logoX, logoY,
-                0.0F, 0.0F,
+                0, 0,
                 logoWidth, logoHeight,
                 256, 64
         );

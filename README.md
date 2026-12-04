@@ -1,6 +1,6 @@
-# Better Loading Screen — NeoForge
+# Better Loading Screen — Forge
 
-A NeoForge port of [Better Loading Screen](https://github.com/isHuaMouRen/better-loading-screen-mod)
+A Forge port of [Better Loading Screen](https://github.com/isHuaMouRen/better-loading-screen-mod)
 (original Fabric mod by **HuaMouRen**).
 
 Enjoy a more beautiful loading screen when you load into a world — a custom
@@ -13,16 +13,16 @@ chunk-grid screen.
 |---|---|
 | Mod ID | `betterloadingscreen` |
 | Version | 1.4.3 (feature backport) |
-| Loader | **NeoForge** |
-| Minecraft | **1.21.x** (`[1.21,1.22)`, built against 1.21.1) |
+| Loader | **Forge** |
+| Minecraft | **1.20.1** (`[1.20.1,1.21)`) |
 | License | GPL-3.0 (inherited from the original) |
 
-This port keeps the Minecraft 1.21.1 target and backports the visual and
+This port targets Minecraft 1.20.1 + Forge 47.4.29 and backports the visual and
 functional changes from upstream **1.4.x**:
 
 - smoothed progress used by both the bar and the percentage
 - percentage shown with two decimals
-- gradient background covering the lower 2/3 of the screen (instead of 200 px)
+- gradient background covering the lower 2/3 of the screen
 - optional Minecraft logo at the top of the screen
 - optional vanilla chunk-loading animation above the `LOADING` text
 - selectable animation type (`ANIMATION` pickaxe→axe→shovel, or `SPIN` spinner)
@@ -55,6 +55,6 @@ Output: `build/libs/betterloadingscreen-1.4.3.jar`
 ## Credits
 
 - Original mod & art: [HuaMouRen](https://github.com/isHuaMouRen)
-- NeoForge port: U4PLUS
+- Forge port: U4PLUS
 
 Licensed under the GNU GPL v3. See [LICENSE](LICENSE).

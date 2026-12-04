@@ -3,6 +3,7 @@ package me.mouren.better_loading_screen.gui;
 import me.mouren.better_loading_screen.BetterLoadingScreen;
 import me.mouren.better_loading_screen.models.animation.AnimationType;
 import me.mouren.better_loading_screen.utils.ConfigManager;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -68,8 +69,8 @@ public class ConfigScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		this.renderBackground(graphics, mouseX, mouseY, partialTick);
-		graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
+		this.renderBackground(graphics);
+		graphics.drawCenteredString(this.font, this.title.getString(), this.width / 2, 20, 0xFFFFFF);
 
 		int labelX = this.width / 2 - 155;
 		int y = 46;
@@ -85,12 +86,12 @@ public class ConfigScreen extends Screen {
 
 		super.render(graphics, mouseX, mouseY, partialTick);
 
-		graphics.drawCenteredString(this.font, Component.translatable("config.betterloadingscreen.file_hint"),
+		graphics.drawCenteredString(this.font, Component.translatable("config.betterloadingscreen.file_hint").getString(),
 				this.width / 2, this.height - 56, 0x808080);
 	}
 
 	private void drawRow(GuiGraphics graphics, String translationKey, int x, int y) {
-		graphics.drawString(this.font, Component.translatable(translationKey), x, y + 6, 0xFFFFFF);
+		graphics.drawString(this.font, Component.translatable(translationKey).getString(), x, y + 6, 0xFFFFFF);
 	}
 
 	private static Component onOff(boolean value) {
@@ -100,14 +101,12 @@ public class ConfigScreen extends Screen {
 	@Override
 	public void onClose() {
 		ConfigManager.save();
-		if (this.minecraft != null) {
-			this.minecraft.setScreen(this.parent);
-		}
+		Minecraft.getInstance().setScreen(this.parent);
 	}
 
 	private static class IntervalSlider extends AbstractSliderButton {
 		IntervalSlider(int x, int y, int width, int height, int value) {
-			super(x, y, width, height, Component.empty(), (value - 1) / (double) (MAX_INTERVAL - 1));
+			super(x, y, width, height, (value - 1) / (double) (MAX_INTERVAL - 1));
 			this.updateMessage();
 		}
 
