@@ -12,16 +12,35 @@ chunk-grid screen.
 | | |
 |---|---|
 | Mod ID | `betterloadingscreen` |
-| Version | 1.3.0 |
+| Version | 1.4.3 (feature backport) |
 | Loader | **NeoForge** |
-| Minecraft | **1.21.x** (`[1.21,1.22)`) |
+| Minecraft | **1.21.x** (`[1.21,1.22)`, built against 1.21.1) |
 | License | GPL-3.0 (inherited from the original) |
 
-This port targets the mod's upstream `1.21-fabric` branch and keeps the Minecraft
-rendering code untouched. Only the loader integration was changed
-(`ModInitializer` → `@Mod`, `fabric.mod.json` → `neoforge.mods.toml`). The
-`LevelLoadingScreenMixin` injects into the standard 1.21 `render` pipeline, which
-is identical between Fabric and NeoForge.
+This port keeps the Minecraft 1.21.1 target and backports the visual and
+functional changes from upstream **1.4.x**:
+
+- smoothed progress used by both the bar and the percentage
+- percentage shown with two decimals
+- gradient background covering the lower 2/3 of the screen (instead of 200 px)
+- optional Minecraft logo at the top of the screen
+- optional vanilla chunk-loading animation above the `LOADING` text
+- selectable animation type (`ANIMATION` pickaxe→axe→shovel, or `SPIN` spinner)
+- configurable animation playback interval
+- animated loading screen on the "Saving world" screen as well
+
+Unlike upstream 1.4.x there is **no Cloth Config screen** on this port; options
+are stored in `config/betterloadingscreen.json` and can be edited by hand.
+
+```json
+{
+  "draw_minecraft_logo": false,
+  "draw_vanilla_chunks": false,
+  "i18n_loading_text": false,
+  "animation_frame_interval": 40,
+  "animation_type": "ANIMATION"
+}
+```
 
 ## Building
 
@@ -29,7 +48,7 @@ is identical between Fabric and NeoForge.
 ./gradlew build
 ```
 
-Output: `build/libs/betterloadingscreen-1.3.0.jar`
+Output: `build/libs/betterloadingscreen-1.4.3.jar`
 
 ## Credits
 

@@ -46,7 +46,7 @@ logoFile="icon.png" #optional
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Example mod description.
+A beautiful animated world-loading screen: custom LOADING text, gradient background, progress bar with two-decimal percentage, animated pickaxe/axe/shovel or spinning loader, optional Minecraft logo and vanilla chunk animation. NeoForge backport of HuaMouRen's Better Loading Screen, tracking upstream 1.4.3 features on Minecraft 1.21.1.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

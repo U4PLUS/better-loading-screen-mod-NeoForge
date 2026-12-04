@@ -1,11 +1,17 @@
 package me.mouren.better_loading_screen.mixin;
 
 import me.mouren.better_loading_screen.BetterLoadingScreen;
+import me.mouren.better_loading_screen.gui.LoadingScreenRender;
+import me.mouren.better_loading_screen.models.ScreenSize;
+import me.mouren.better_loading_screen.models.animation.AnimationInfo;
+import me.mouren.better_loading_screen.models.animation.AnimationType;
+import me.mouren.better_loading_screen.models.animation.Animations;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
+import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,6 +32,11 @@ public class LevelLoadingScreenMixin extends Screen {
     @Shadow
     private StoringChunkProgressListener progressListener;
 
+    /**
+     * 1.21.1 没有原版平滑进度，这里自行做时间无关的插值。
+     */
+    private float bls$smoothedProgress = 0.0F;
+    private long bls$lastFrameTime = 0L;
 
     protected LevelLoadingScreenMixin(Component title) {
         super(title);
@@ -47,7 +58,7 @@ public class LevelLoadingScreenMixin extends Screen {
             int k,
             int l
     ) {
-        //什么也不做，取消矩阵进度
+        //什么都不做，取消原版矩阵进度
     }
 
     @Redirect(
@@ -65,94 +76,93 @@ public class LevelLoadingScreenMixin extends Screen {
             int y,
             int color
     ) {
-        // 什么都不做，取消信息显示
+        //什么都不做，取消原版信息显示
     }
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void onRender(GuiGraphics guiGraphics, int i, int j, float f, CallbackInfo ci) {
+    private void onRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         // 拦截原版渲染
         //ci.cancel(); 1.21.5cancel后不渲染全景图
 
-        int nowPercent = this.progressListener.getProgress();
+        // 平滑进度（1.21.1 没有 smoothedProgress 字段）
+        float targetProgress = Mth.clamp(this.progressListener.getProgress() / 100.0F, 0.0F, 1.0F);
+        long now = System.currentTimeMillis();
+        if (this.bls$lastFrameTime == 0L) {
+            this.bls$smoothedProgress = targetProgress;
+        } else {
+            float deltaSeconds = Math.min((now - this.bls$lastFrameTime) / 1000.0F, 0.1F);
+            this.bls$smoothedProgress += (targetProgress - this.bls$smoothedProgress) * Math.min(1.0F, deltaSeconds * 10.0F);
+        }
+        this.bls$lastFrameTime = now;
+
+        ScreenSize screenSize = new ScreenSize(this.width, this.height);
+        float progress = this.bls$smoothedProgress;
+        boolean hasProgress = progress > 0.0F;
 
         // 基础布局
-        int barHeight = 4;
-        int left = 0;
-        int right = this.width;
+        final int barHeight = 4;
+        final float textScale = 3.0F;
         int bottom = this.height;
         int top = bottom - barHeight;
 
-        // 渐变背景
-        int gradientHeight = 100;
-        int gradientTop = this.height - gradientHeight;
+        AnimationInfo animation = this.getAnimation();
 
-        guiGraphics.fillGradient(0, gradientTop, right, bottom, 0x00000000, 0x80000000);
-
-        // 进度条绘制
-        if (nowPercent != 0) {
-            int progressBarRight = (int) (((float) nowPercent / 100F) * this.width);
-            if (progressBarRight > 0) {
-                guiGraphics.fill(left, top, progressBarRight, bottom, 0xFF00FF00);
-            }
-        }
-
-        // 缩放尺寸定义
-        float scale = 3F;
-        int scaledTextHeight = (int) (9 * scale);
+        int scaledTextHeight = (int) (9 * textScale);
         int textY = top - scaledTextHeight - 5;
 
-        int animSize = 10;
-        int scaledAnimSize = (int) (animSize * scale);
-        int animX = this.width - scaledAnimSize - 6;
+        int scaledAnimationWidth = (int) (animation.width() * textScale);
+        int animationX = this.width - scaledAnimationWidth - 6;
 
-        // ==========================================
-        // 绘制动态贴图
-        // ==========================================
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate((float) animX, (float) textY, 0.0F);
-        guiGraphics.pose().scale(scale, scale, 1.0F);
+        // 渐变背景（1.4.2 起位于屏幕下方 2/3）
+        LoadingScreenRender.renderBackground(guiGraphics, screenSize, this.height * 2 / 3);
 
-        int totalFrames = 91;
-        int currentFrame = (int) ((System.currentTimeMillis() / 40) % totalFrames);
-        int textureV = currentFrame * animSize;
+        // LOADING 文本
+        Component loadingText = BetterLoadingScreen.config.i18n_loading_text
+                ? Component.translatable("string.betterloadingscreen.loading")
+                : LoadingScreenRender.DEFAULT_LOADING_TEXT;
+        LoadingScreenRender.renderText(guiGraphics, screenSize, this.font, loadingText, textScale, 6, textY);
 
-        net.minecraft.resources.ResourceLocation animationTextureIdentifier = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(BetterLoadingScreen.MOD_ID, "textures/gui/loading_animation.png");
+        // 右下角动画
+        LoadingScreenRender.renderAnimation(guiGraphics, screenSize, animation, animationX, textY, textScale);
 
-        guiGraphics.blit(
-                animationTextureIdentifier,
-                0, 0,
-                0,
-                textureV,
-                animSize,
-                animSize,
-                animSize,
-                910
-        );
-
-        guiGraphics.pose().popPose();
-
-
-        // ==========================================
-        // 左侧 LOADING
-        // ==========================================
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(6.0F, (float) textY, 0.0F);
-        guiGraphics.pose().scale(scale, scale, 1.0F);
-        guiGraphics.drawString(this.font, "§lLOADING...", 0, 0, 0xFFFFFFFF, true);
-        guiGraphics.pose().popPose();
-
-
-        // ==========================================
-        // 百分比文字
-        // ==========================================
-        if (nowPercent != 0) {
-            String percentString = nowPercent + "%";
-
-            int rawTextWidth = this.font.width(percentString);
-            int percentX = animX - rawTextWidth - 6;
-            int normalTextY = textY + 18;
-
-            guiGraphics.drawString(this.font, percentString, percentX, normalTextY, 0xFFFFFFFF, true);
+        // 进度条 & 百分比
+        if (hasProgress) {
+            LoadingScreenRender.renderProgressBar(guiGraphics, screenSize, progress, top);
+            LoadingScreenRender.renderPercentText(guiGraphics, screenSize, progress, this.font, animationX, textY);
         }
+
+        // Minecraft logo
+        if (BetterLoadingScreen.config.draw_minecraft_logo) {
+            LoadingScreenRender.renderMinecraftLogo(guiGraphics, screenSize);
+        }
+
+        // 原版区块加载动画（LOADING 文本上方）
+        if (BetterLoadingScreen.config.draw_vanilla_chunks) {
+            this.renderVanillaAnimation(guiGraphics, textY);
+        }
+    }
+
+    /**
+     * 获取当前配置选择的动画。
+     */
+    private AnimationInfo getAnimation() {
+        AnimationType type = BetterLoadingScreen.config.animation_type;
+        return type == AnimationType.SPIN ? Animations.SPIN : Animations.ANIMATION;
+    }
+
+    /**
+     * 绘制原版区块加载动画，位置与上游 1.4.3 一致。
+     */
+    private void renderVanillaAnimation(GuiGraphics graphics, int textY) {
+        int size = 2;
+        int margin = 0;
+
+        int diameter = this.progressListener.getFullDiameter();
+        int totalWidth = diameter * (size + margin) - margin;
+
+        int xCenter = 6 + totalWidth / 2;
+        int yCenter = textY - totalWidth / 2 - 5;
+
+        LevelLoadingScreen.renderChunks(graphics, this.progressListener, xCenter, yCenter, size, margin);
     }
 }

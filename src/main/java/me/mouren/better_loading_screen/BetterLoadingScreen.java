@@ -1,5 +1,7 @@
 package me.mouren.better_loading_screen;
 
+import me.mouren.better_loading_screen.models.JsonConfig;
+import me.mouren.better_loading_screen.utils.ConfigManager;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.bus.api.IEventBus;
@@ -8,9 +10,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * NeoForge port of Better Loading Screen (originally a Fabric mod by HuaMouRen).
- * The only loader-specific code is the mod entry point; all rendering logic lives
- * in the LevelLoadingScreenMixin, which targets standard 1.21.1 APIs and is
- * loader-agnostic.
+ * Rendering lives in the mixins; shared drawing code is in
+ * {@link me.mouren.better_loading_screen.gui.LoadingScreenRender}.
  */
 @Mod(BetterLoadingScreen.MOD_ID)
 public class BetterLoadingScreen {
@@ -21,11 +22,14 @@ public class BetterLoadingScreen {
 	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	public static JsonConfig config = new JsonConfig();
+
 	public BetterLoadingScreen(IEventBus modEventBus) {
+		ConfigManager.load();
 		modEventBus.addListener(this::onCommonSetup);
 	}
 
 	private void onCommonSetup(final FMLCommonSetupEvent event) {
-		LOGGER.info("Initializing...");
+		LOGGER.info("Better loading screen initialized");
 	}
 }
