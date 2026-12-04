@@ -6,7 +6,7 @@ license="${mod_license}"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-logoFile="icon.png"
+logoFile="assets/betterloadingscreen/icon.png"
 description='''
 A Forge port of Better Loading Screen (originally a Fabric mod by HuaMouRen).
 
@@ -34,3 +34,6 @@ config/betterloadingscreen.json.
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
+
+[[mixins]]
+    config="${mod_id}.mixins.json"
