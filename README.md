@@ -7,6 +7,19 @@ Enjoy a more beautiful loading screen when you load into a world — a custom
 animated loading screen with a progress bar and percentage, replacing the vanilla
 chunk-grid screen.
 
+## Branches
+
+Each loader/version pair lives on its own branch, so the tree always matches the
+Minecraft and loader APIs it is built against:
+
+| Branch | Loader | Minecraft | Java | Release tag |
+|---|---|---|---|---|
+| [`neoforge/1.21.1`](https://github.com/U4PLUS/better-loading-screen-mod-NeoForge/tree/neoforge/1.21.1) (default) | NeoForge 21.1.x | 1.21.1 | 21 | [`v1.4.3-neoforge-1.21.1`](https://github.com/U4PLUS/better-loading-screen-mod-NeoForge/releases/tag/v1.4.3-neoforge-1.21.1) |
+| [`forge/1.20.1`](https://github.com/U4PLUS/better-loading-screen-mod-NeoForge/tree/forge/1.20.1) | Forge 47.x | 1.20.1 | 17 | [`v1.4.3-forge-1.20.1`](https://github.com/U4PLUS/better-loading-screen-mod-NeoForge/releases/tag/v1.4.3-forge-1.20.1) |
+
+Ready-to-use jars are attached to the [Releases](https://github.com/U4PLUS/better-loading-screen-mod-NeoForge/releases)
+page. This branch (`forge/1.20.1`) targets **Forge 1.20.1** only.
+
 ## Details
 
 | | |
