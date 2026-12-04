@@ -1,10 +1,13 @@
 package me.mouren.better_loading_screen;
 
+import me.mouren.better_loading_screen.gui.ConfigScreen;
 import me.mouren.better_loading_screen.models.JsonConfig;
 import me.mouren.better_loading_screen.utils.ConfigManager;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,9 +27,12 @@ public class BetterLoadingScreen {
 
 	public static JsonConfig config = new JsonConfig();
 
-	public BetterLoadingScreen(IEventBus modEventBus) {
+	public BetterLoadingScreen(IEventBus modEventBus, ModContainer modContainer) {
 		ConfigManager.load();
 		modEventBus.addListener(this::onCommonSetup);
+		// Adds a "Config" button to the mod list (vanilla widgets, no Cloth Config needed).
+		modContainer.registerExtensionPoint(IConfigScreenFactory.class,
+				() -> (container, parent) -> new ConfigScreen(parent));
 	}
 
 	private void onCommonSetup(final FMLCommonSetupEvent event) {

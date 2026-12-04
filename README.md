@@ -29,8 +29,10 @@ functional changes from upstream **1.4.x**:
 - configurable animation playback interval
 - animated loading screen on the "Saving world" screen as well
 
-Unlike upstream 1.4.x there is **no Cloth Config screen** on this port; options
-are stored in `config/betterloadingscreen.json` and can be edited by hand.
+Unlike upstream 1.4.x there is **no Cloth Config dependency**. Instead, the port
+registers a built-in config screen with vanilla widgets, available from the
+mod list's **Config** button. Options can also be edited by hand in
+`config/betterloadingscreen.json`:
 
 ```json
 {

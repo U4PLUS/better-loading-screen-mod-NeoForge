@@ -1,4 +1,12 @@
 {
+  "config.betterloadingscreen.title": "更好的加载屏幕",
+  "config.betterloadingscreen.file_hint": "配置文件：config/betterloadingscreen.json",
+  "config.betterloadingscreen.short.draw_minecraft_logo": "Minecraft 徽标",
+  "config.betterloadingscreen.short.draw_vanilla_chunks": "原版动画",
+  "config.betterloadingscreen.short.i18n_loading_text": "本地化文本",
+  "config.betterloadingscreen.short.animation_frame_interval": "播放间隔",
+  "config.betterloadingscreen.short.animation_type": "动画类型",
+
   "config.betterloadingscreen.draw_minecraft_logo": "绘制Minecraft微标",
   "config.betterloadingscreen.draw_minecraft_logo.tooltip": "在屏幕上方绘制Minecraft微标",
 
