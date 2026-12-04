@@ -107,7 +107,7 @@ public class ConfigScreen extends Screen {
 
 	private static class IntervalSlider extends AbstractSliderButton {
 		IntervalSlider(int x, int y, int width, int height, int value) {
-			super(x, y, width, height, (value - 1) / (double) (MAX_INTERVAL - 1));
+			super(x, y, width, height, Component.empty(), (value - 1) / (double) (MAX_INTERVAL - 1));
 			this.updateMessage();
 		}
 

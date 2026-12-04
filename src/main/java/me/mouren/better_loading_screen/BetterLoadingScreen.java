@@ -32,7 +32,7 @@ public class BetterLoadingScreen {
 		modEventBus.addListener(this::onCommonSetup);
 		// Adds a "Config" button to the mod list (vanilla widgets, no Cloth Config needed).
 		modContainer.registerExtensionPoint(IConfigScreenFactory.class,
-				() -> (container, parent) -> new ConfigScreen(parent));
+				(IConfigScreenFactory) (container, parent) -> new ConfigScreen(parent));
 	}
 
 	private void onCommonSetup(final FMLCommonSetupEvent event) {
